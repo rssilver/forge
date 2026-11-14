@@ -442,6 +442,10 @@ public class DamageDealAi extends DamageAiBase {
             }
         }
         hPlay = CardLists.getTargetableCards(hPlay, sa);
+        if (sa.getMaxTargets() <= 1) {
+            // identical permanents are interchangeable targets; evaluate one representative per class
+            hPlay = ComputerUtilCard.dedupeTargetCandidates(hPlay);
+        }
         return hPlay;
     }
 
@@ -1070,7 +1074,8 @@ public class DamageDealAi extends DamageAiBase {
                     if (ab.equals(sa) || ab.getSubAbility() != null) { // decisions for complex SAs with subs are not supported yet
                         continue;
                     }
-                    if (!ab.canPlay()) {
+                    boolean abCanPlay = ab.canPlay();
+                    if (!abCanPlay) {
                         continue;
                     }
                     // currently works only with cards that don't have additional costs (only mana is supported)

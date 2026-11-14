@@ -1,8 +1,8 @@
 # Changelog — Commits added on top of the fork base (`origin/master`)
 
-> **Scope:** every commit in `origin/master..master-origin` (i.e. work added on top of the existing/fork code). This is the authoritative "what changed and when" record for this branch. Base (existing code) = `origin/master` `0fa862eb1c`. Tip / docs base = `master-origin` `91335c221e4`.
-> **Regenerate to audit:** `git log --no-merges origin/master..master-origin --format='%h|%ci|%s'` (non-merge) and `git log --merges origin/master..master-origin --format='%h|%ci|%s'` (merges).
-> Last audited: 2026-10-12 21:00 -04:00.
+> **Scope:** every commit in `origin/master..HEAD` on branch `perf/runtime-ai-performance` (i.e. work added on top of the existing/fork code). This is the authoritative "what changed and when" record for this fork. Base (existing code) = `origin/master` `0fa862eb1c`. Former docs tip = `master-origin` `91335c221e4`; branch has since added more commits on top.
+> **Regenerate to audit:** `git log --no-merges origin/master..HEAD --format='%h|%ci|%s'` (non-merge) and `git log --merges origin/master..HEAD --format='%h|%ci|%s'` (merges).
+> Last audited: 2026-11-14.
 
 ---
 
@@ -16,17 +16,17 @@
 
 ---
 
-## Summary (this delta: 57 non-merge + 8 merge commits)
+## Summary (this delta: 61 non-merge + 8 merge commits)
 | # | Category | Commits |
 |---|---|---|
 | A | Features & New Modes | 6 |
 | B | Rules Engine & Game Logic | 14 |
 | C | UI / Rendering / Controls | 10 |
 | D | Networking | 3 |
-| E | AI | 1 |
+| E | AI | 2 |
 | F | Card Data, Editions & Sets | 11 |
 | G | Quest & Adventure Mode | 5 |
-| H | Build / Launch / Infrastructure | 3 |
+| H | Build / Launch / Infrastructure | 6 |
 | I | Maintenance & Cleanup | 3 |
 | J | Reverts | 1 |
 
@@ -76,6 +76,7 @@
 - **[2026-10-08 13:02:32 +0000]** `#9fb0151` — Fix netplay host bugs (refs #12181)
 
 ## E. AI
+- **[2026-11-14 15:30:20 -0500]** `#efbefcc` — AI: cache decision-stable combat predictions and dedupe identical cards/targets per priority point, so token-swarm turns stay fast despite repeated AI enumeration *(AiCache pair-cache for canGainKeyword / predictDamageTo / isCombatDamagePrevented / predictPower-ToughnessBonusOfBlocker; group identical mana sources in getAvailableManaEstimate; dedupeCards grouping + dedupeTargetCandidates when maxTargets<=1; skip PW chump-block scan when no planeswalkers are threatened; add AiTokenSwarmPerfTest regression harness)*
 - **[2026-10-08 11:49:40 +0000]** `#e9fa54a` — AI: pay for a mana ability with a mana cost that is activated on its own (refs #12179)
 
 ## F. Card Data, Editions & Sets
@@ -99,6 +100,7 @@
 - **[2026-09-19 10:20:11 +0200]** `#3da46bb` — Update QuestMode to support Attractions and Contraptions
 
 ## H. Build / Launch / Infrastructure
+- **[2026-10-16 16:09:56 -0400]** `#ebe209a` — Add app-startup timing probe and ignore runtime-synced res/ + .tmp_startup/
 - **[2026-10-12 22:58:38 -0400]** `#bb5daf9ded6` — Update agents.md with concrete pre-commit changelog procedure (write entries with a `#<sha>` placeholder before committing → fill real SHA/timestamp from `git log -1 --format='%h|%ci'` after commit → single `--amend`, no separate fixup commit)  *(developer documentation)*
 - **[2026-10-12 22:41:37 -0400]** `#4988dbec9c0` — Add developer documentation (spec.md, changelog.md, agents.md): repo map with module dependency graph + §3.1 fork-vs-upstream tiers, §4 game-engine taxonomy / §7 card & edition formats, §8 Behavioral Execution Model; establish pre-commit changelog update + Removed-header convention  *(developer documentation)*
 - **[2026-10-12 20:31:46 -0400]** `#91335c2` — Add URL deck deduplication and fix run.bat/run.ps1 rebuild flow

@@ -1461,14 +1461,39 @@ public class ComputerUtilMana {
     public static int getAvailableManaEstimate(final Player p, final boolean checkPlayable) {
         int availableMana = 0;
 
-        final List<Card> srcs = CardLists.filter(p.getCardsIn(ZoneType.Battlefield), c -> !c.getManaAbilities().isEmpty());
+        // Group identical mana sources into classes so that expensive per-source checks (ma.canPlay etc.)
+        // run once per class instead of once per instance — token swarms and duplicate lands previously
+        // made this O(battlefield) with full playability checks each priority round.
+        final Map<String, List<Card>> srcClasses = Maps.newLinkedHashMap();
+
+        for (final Card c : p.getCardsIn(ZoneType.Battlefield)) {
+            if (!c.getManaAbilities().isEmpty()) {
+                String key = ComputerUtilCard.stateSignature(c);
+                boolean dynamicParams = false;
+                for (final SpellAbility ma : c.getManaAbilities()) {
+                    final String produced = ma.getParamOrDefault("Produced", "");
+                    final String amount = ma.hasParam("Amount") ? ma.getParam("Amount") : "1";
+                    if (produced.contains("$") || amount.contains("$")) {
+                        // dynamic production can depend on per-instance state; keep these singleton classes
+                        key += "$" + System.identityHashCode(c);
+                        dynamicParams = true;
+                    }
+                }
+                srcClasses.computeIfAbsent(key, k -> Lists.newArrayList()).add(c);
+            }
+        }
 
         int maxProduced = 0;
         int producedWithCost = 0;
         boolean hasSourcesWithNoManaCost = false;
 
-        for (Card src : srcs) {
+        for (final List<Card> cls : srcClasses.values()) {
+            final Card src = cls.get(0);
+            // dynamic-param sources got identity-hashed keys, so their classes are singletons by construction
+            final int classSize = cls.size();
             maxProduced = 0;
+            int producedWithCostInClass = 0;
+            boolean hasSourcesWithNoManaCostInClass = false;
 
             for (SpellAbility ma : src.getManaAbilities()) {
                 ma.setActivatingPlayer(p);
@@ -1480,9 +1505,9 @@ public class ComputerUtilMana {
                     int producedTotal = producedMana * producedAmount - costsToActivate;
 
                     if (costsToActivate > 0) {
-                        producedWithCost += producedTotal;
-                    } else if (!hasSourcesWithNoManaCost) {
-                        hasSourcesWithNoManaCost = true;
+                        producedWithCostInClass += producedTotal;
+                    } else if (!hasSourcesWithNoManaCostInClass) {
+                        hasSourcesWithNoManaCostInClass = true;
                     }
 
                     if (producedTotal > maxProduced) {
@@ -1491,7 +1516,9 @@ public class ComputerUtilMana {
                 }
             }
 
-            availableMana += maxProduced;
+            availableMana += classSize * maxProduced;
+            producedWithCost += classSize * producedWithCostInClass;
+            hasSourcesWithNoManaCost |= hasSourcesWithNoManaCostInClass;
         }
 
         availableMana += p.getManaPool().totalMana();

@@ -990,6 +990,13 @@ public class ComputerUtil {
     }
 
     public static boolean canRegenerate(Player ai, final Card card) {
+        // result is stable within a decision point: the controller's permanents
+        // and this card's regeneration options do not change mid-pass
+        return AiCache.getPairCached("cuCanReg|" + System.identityHashCode(ai) + "|" + card.getId(),
+                () -> canRegenerateImpl(ai, card));
+    }
+
+    private static boolean canRegenerateImpl(Player ai, final Card card) {
         if (!card.canBeShielded()) {
             return false;
         }
@@ -1041,6 +1048,13 @@ public class ComputerUtil {
     }
 
     public static int possibleDamagePrevention(final Card card) {
+        // result is stable within a decision point: the controller's permanents
+        // and this card's prevention options do not change mid-pass
+        return AiCache.getPairCached("cuPrev|" + card.getId(),
+                () -> possibleDamagePreventionImpl(card));
+    }
+
+    private static int possibleDamagePreventionImpl(final Card card) {
         int prevented = 0;
 
         final Player controller = card.getController();

@@ -15,6 +15,11 @@ public class AiCache {
     // stores result + args as vector
     private final static Multimap<String, List<Object>> dataMap = Multimaps.synchronizedMultimap(ArrayListMultimap.create());
 
+    // O(1) key->result cache for high-frequency per-pair/per-card AI predictions;
+    // entries live one decision point and are wiped by clear()
+    private final static java.util.concurrent.ConcurrentHashMap<String, Object> pairMap
+            = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static boolean identity(Object a, Object b) {
         return a == b;
     }
@@ -44,9 +49,20 @@ public class AiCache {
         return result;
     }
 
+    public static <T> T getPairCached(String key, Supplier<T> func) {
+        Object cached = pairMap.get(key);
+        if (cached != null) {
+            return (T) cached;
+        }
+        T result = func.get();
+        pairMap.put(key, result);
+        return result;
+    }
+
     // TODO add different scopes + staleness indicator
     public static void clear() {
         dataMap.clear();
+        pairMap.clear();
     }
 
 }

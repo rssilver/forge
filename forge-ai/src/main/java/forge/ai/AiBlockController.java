@@ -882,6 +882,13 @@ public class AiBlockController {
                 }
             }
 
+            // evaluateCreature over all blockersLeft is expensive; with no threatened
+            // planeswalker the candidate filter below could never change anything,
+            // so bail before scanning the swarm
+            if (threatenedPWs.isEmpty()) {
+                return;
+            }
+
             CardCollection pwsWithChumpBlocks = new CardCollection();
             CardCollection chosenChumpBlockers = new CardCollection();
             CardCollection chumpPWDefenders = CardLists.filter(this.blockersLeft,
@@ -1036,7 +1043,6 @@ public class AiBlockController {
         if (attackers.isEmpty()) {
             return;
         }
-
         clearBlockers(combat, possibleBlockers);
 
         diff = (ai.getLife() * 2) - 5; // This is the minimal gain for an unnecessary trade
@@ -1067,6 +1073,7 @@ public class AiBlockController {
 
         // == 1. choose best blocks first ==
         makeGoodBlocks(combat);
+
         makeGangBlocks(combat);
 
         // When the AI holds some Fog effect, don't bother about lifeInDanger

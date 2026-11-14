@@ -2280,21 +2280,82 @@ public class ComputerUtilCard {
             return cc;
         }
         CardCollection deduped = new CardCollection();
+        Set<String> seenStates = Sets.newHashSet();
         for (Card c : cc) {
             boolean unique = true;
+            ZoneType zone = c.getZone() != null ? c.getZone().getZoneType() : null;
             if (c.isInZone(ZoneType.Hand) && !c.hasPerpetual()) {
+                // hand cards: intrinsic state is identical, dedupe by name and owner only
                 for (Card d : deduped) {
                     if (d.isInZone(ZoneType.Hand) && d.getOwner().equals(c.getOwner()) && d.getName().equals(c.getName())) {
                         unique = false;
                         break;
                     }
                 }
+            } else if ((zone == ZoneType.Battlefield || zone == ZoneType.Graveyard || zone == ZoneType.Exile)
+                    && !c.hasPerpetual() && !seenStates.add(stateSignature(c))) {
+                // token swarms / duplicate lands: keep a single representative per distinct game state,
+                // so downstream ability enumeration and evaluations run once per class, not once per instance
+                unique = false;
             }
             if (unique) {
                 deduped.add(c);
             }
         }
         return deduped;
+    }
+
+    /**
+     * A conservative fingerprint of everything about a card that could change whether or how the AI can act on it:
+     * zone, controller, name, tapped/summoning-sickness/facedown/phased-out state, damage, net power/toughness,
+     * current keywords and counters. Two cards with equal signatures are interchangeable from the AI's point of view.
+     */
+    public static String stateSignature(final Card c) {
+        final StringBuilder sb = new StringBuilder();
+        final ZoneType zone = c.getZone() != null ? c.getZone().getZoneType() : null;
+        sb.append(zone != null ? zone.name() : "-");
+        sb.append('|').append(c.getController() != null ? System.identityHashCode(c.getController()) : -1);
+        sb.append('|').append(c.getName());
+        sb.append(c.isTapped() ? "|T" : "|.");
+        sb.append(c.isSick() ? "S" : ".");
+        sb.append(c.isFaceDown() ? "F" : ".");
+        sb.append(c.isPhasedOut() ? "P" : ".");
+        sb.append('|').append(c.getDamage());
+        sb.append('|').append(c.getNetPower()).append('/').append(c.getNetToughness());
+        for (final KeywordInterface k : c.getKeywords()) {
+            sb.append('+').append(k.getOriginal());
+        }
+        for (final CounterEnumType t : CounterEnumType.values()) {
+            final int n = c.getCounters(t);
+            if (n != 0) {
+                sb.append('#').append(t.getName()).append(n);
+            }
+        }
+        // damage-relevant shields: matter when deciding which targets a spell can kill or how it reads on board
+        sb.append('|').append(c.getShieldCount());
+        sb.append('/').append(c.getPreventNextDamageTotalShields());
+        return sb.toString();
+    }
+
+    /**
+     * Reduces a list of potential targets to one representative per distinct card state, preserving order.
+     * Used by AI target choosers on large boards: evaluating every instance of an identical token swarm is
+     * redundant because any member of the class produces the same evaluation result. Call sites should only
+     * apply this when the spell picks a single target, so multiplicity-sensitive multi-target decisions stay
+     * fully instance-based until representatives with multiplicities are wired through.
+     */
+    public static List<Card> dedupeTargetCandidates(final List<Card> candidates) {
+        if (candidates.size() <= 1) {
+            return candidates;
+        }
+        final Set<String> seen = Sets.newHashSet();
+        final List<Card> reps = Lists.newArrayListWithCapacity(candidates.size());
+        for (final Card c : candidates) {
+            if (seen.add(stateSignature(c))) {
+                reps.add(c);
+            }
+        }
+        return reps;
     }
 
     // Determine if the AI has an AI:RemoveDeck:All or an AI:RemoveDeck:Random hint specified.
