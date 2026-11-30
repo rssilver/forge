@@ -2,7 +2,7 @@
 
 > **Scope:** every commit in `origin/master..HEAD` on branch `perf/runtime-ai-performance` (i.e. work added on top of the existing/fork code). This is the authoritative "what changed and when" record for this fork. Base (existing code) = `origin/master` `0fa862eb1c`. Former docs tip = `master-origin` `91335c221e4`; branch has since added more commits on top.
 > **Regenerate to audit:** `git log --no-merges origin/master..HEAD --format='%h|%ci|%s'` (non-merge) and `git log --merges origin/master..HEAD --format='%h|%ci|%s'` (merges).
-> Last audited: 2026-11-14.
+> Last audited: 2026-11-30 (upstream tip `7af3afc036a` imported and merge recorded).
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-## Summary (this delta: 61 non-merge + 8 merge commits)
+## Summary (fork-authored entries below unchanged as of the 2026-11-14 audit: 61 non-merge + 8 merge commits; on 2026-11-30 upstream tip `7af3afc036a` was imported via merge `#e3db47b659e`, adding ~1047 upstream-origin commits to the branch delta — see bottom section)
 | # | Category | Commits |
 |---|---|---|
 | A | Features & New Modes | 6 |
@@ -100,6 +100,7 @@
 - **[2026-09-19 10:20:11 +0200]** `#3da46bb` — Update QuestMode to support Attractions and Contraptions
 
 ## H. Build / Launch / Infrastructure
+- **[2026-11-30 12:33:58 -0500]** `#fd6d53c8bdf` — Update changelog.md for the 2026-11-30 upstream import: record merge `#e3db47b659e`, refresh Summary + Parent-repo sections, bump Last audited (developer documentation)
 - **[2026-10-16 16:09:56 -0400]** `#ebe209a` — Add app-startup timing probe and ignore runtime-synced res/ + .tmp_startup/
 - **[2026-10-12 22:58:38 -0400]** `#bb5daf9ded6` — Update agents.md with concrete pre-commit changelog procedure (write entries with a `#<sha>` placeholder before committing → fill real SHA/timestamp from `git log -1 --format='%h|%ci'` after commit → single `--amend`, no separate fixup commit)  *(developer documentation)*
 - **[2026-10-12 22:41:37 -0400]** `#4988dbec9c0` — Add developer documentation (spec.md, changelog.md, agents.md): repo map with module dependency graph + §3.1 fork-vs-upstream tiers, §4 game-engine taxonomy / §7 card & edition formats, §8 Behavioral Execution Model; establish pre-commit changelog update + Removed-header convention  *(developer documentation)*
@@ -120,6 +121,7 @@
 ## Merge commits (backports pulled into this branch)
 | Full timestamp | SHA | Subject |
 |---|---|---|
+| 2026-11-30 12:20:11 -0500 | `#e3db47b659e` | Merge remote-tracking branch 'upstream/master' into perf/runtime-ai-performance (imports upstream tip `7af3afc036a`, ~1135 commits) |
 | 2026-10-11 20:16:15 -0400 | `#4d2d22c` | Merge pull request #10779 from Card-Forge/commander-draft |
 | 2026-10-10 11:30:34 +0100 | `#c4f997f` | Merge pull request #12208 from paulsnoops/edition-updates |
 | 2026-10-09 11:44:08 +0100 | `#c26a2e9` | Merge pull request #12197 from paulsnoops/edition-updates |
@@ -132,9 +134,10 @@
 ---
 
 ## Parent-repo / upstream-origin changes (incorporated, not authored here)
-This fork (`rssilver/forge`) is based on the parent repo **Card-Forge/forge** (`upstream/master` = `3a025afacf8`, 2026-10-12). A large part of this branch's delta over the fork base (`origin/master`) was pulled from, or mirrors, upstream — it is not original work created in this fork. Two forms:
+This fork (`rssilver/forge`) is based on the parent repo **Card-Forge/forge** (`upstream/master`; last import: tip `7af3afc036a` merged as `#e3db47b659e` on 2026-11-30, previously audited at `3a025afacf8`, 2026-10-12). A large part of this branch's delta over the fork base (`origin/master`) was pulled from, or mirrors, upstream — it is not original work created in this fork. Two forms:
 
-1. **Merge commits (8)** — pull upstream PRs/branches into the fork; unambiguously upstream-origin:
+1. **Merge commits (9, incl. the 2026-11-30 import `#e3db47b659e`)** — pull upstream PRs/branches into the fork; unambiguously upstream-origin:
+   - `#e3db47b659e` 2026-11-30 import of upstream/master tip `7af3afc036a` (1135 commits incl. Rogue Commander work, card script linter, FlatMC/AI fixes) into perf/runtime-ai-performance
    - `#4d2d22c` Merge PR #10779 from Card-Forge/commander-draft *(Commander Draft originated upstream)*
    - `#c4f997f`, `#c26a2e9` Merge edition-update PRs (paulsnoops)
    - `#86c637a`, `#95492da` Merge deck-archive-list + churrufli/master updates
