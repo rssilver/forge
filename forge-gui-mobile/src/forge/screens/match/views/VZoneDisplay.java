@@ -31,6 +31,12 @@ public class VZoneDisplay extends VCardDisplayArea {
         refreshCardPanels(MatchController.instance.isNetGame() ? cards.threadSafeIterable() : cards);
     }
 
+    //Flashback cards also show in their own zone, and taps only reach a shared panel where it was drawn last
+    @Override
+    protected boolean usesSharedCardPanels() {
+        return zoneType != ZoneType.Flashback;
+    }
+
     @Override
     public void buildTouchListeners(float screenX, float screenY, List<FDisplayObject> listeners) {
         super.buildTouchListeners(screenX, screenY, listeners);
@@ -57,9 +63,9 @@ public class VZoneDisplay extends VCardDisplayArea {
         if (revealedPanel == null) { //if no overlapping panels, just pan scroll as normal
             return super.pan(x, y, deltaX, deltaY, moreVertical); //base class tracks the card under the finger
         }
-        if (Forge.isLandscapeMode()) {
+        /*if (Forge.isLandscapeMode()) {
             updateDragPanel(x, y);
-        }
+        }*/
         int idx = cardPanels.get().size() - 1;
         for (int i = idx - 1; i >= 0; i--) {
             if (cardPanels.get().get(i).contains(x, y)) {
@@ -78,7 +84,7 @@ public class VZoneDisplay extends VCardDisplayArea {
             return;
 
         clearChildren();
-        if (Forge.isLandscapeMode()) {
+        if (Forge.isLandscapeMode() && layoutVerticallyForLandscapeMode()) {
             //for landscape mode, just show revealed card on top
             for (CardAreaPanel cardPanel : cardPanels.get()) {
                 if (cardPanel != revealedPanel) {
@@ -106,8 +112,8 @@ public class VZoneDisplay extends VCardDisplayArea {
 
     @Override
     public void setSelectedIndex(int index) {
-        if (revealedPanel == null) {
-            super.setSelectedIndex(index);
+        if (revealedPanel == null && index >= 0 && index < cardPanels.get().size()) {
+            scrollIntoView(cardPanels.get().get(index));
         }
         setRevealedPanel(index);
     }
@@ -119,7 +125,12 @@ public class VZoneDisplay extends VCardDisplayArea {
     }
 
     protected boolean layoutVerticallyForLandscapeMode() {
-        return true;
+        return !VPlayerPanel.isAltZoneLayout();
+    }
+
+    @Override
+    protected boolean isHorizontalStrip() {
+        return Forge.isLandscapeMode() && !layoutVerticallyForLandscapeMode();
     }
 
     @Override
@@ -141,6 +152,10 @@ public class VZoneDisplay extends VCardDisplayArea {
         float dx = cardWidth;
 
         float totalWidth = cardWidth * cardPanels.get().size();
+        final boolean centered = VPlayerPanel.isCompactLayout() && totalWidth < visibleWidth; //compact popup zones center their cards
+        if (centered) {
+            x = (visibleWidth - totalWidth) / 2;
+        }
         if (totalWidth > visibleWidth && totalWidth <= visibleWidth * 2) {
             //allow overlapping cards up to one half of the card,
             //otherwise don't overlap and allow scrolling horizontally
@@ -160,7 +175,7 @@ public class VZoneDisplay extends VCardDisplayArea {
             x += dx;
         }
 
-        return new ScrollBounds(x, visibleHeight);
+        return new ScrollBounds(centered ? visibleWidth : x, visibleHeight);
     }
 
     private ScrollBounds layoutAndGetScrollBoundsLandscape(float visibleWidth, float visibleHeight) {

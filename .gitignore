@@ -68,6 +68,7 @@ forge-gui-mobile-dev/res
 forge-gui-mobile-dev/testAssets
 
 forge-gui/res/cardsfolder/*.bat
+forge-gui/res/cardsfolder/cardsfolder.zip
 
 # Generated changelog file
 forge-gui/release-files/CHANGES.txt
@@ -110,3 +111,7 @@ forge-gui-ios/robovm.properties
 
 # Startup timing instrumentation scratch dir
 .tmp_startup/
+
+# iOS pipeline work dirs and JvmDowngrader cache
+/tmp/
+/.jvmdg/
